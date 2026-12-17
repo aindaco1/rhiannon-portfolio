@@ -91,7 +91,7 @@ export async function buildSite(
   const paths = [];
   async function page(path, title, body, description) {
     const html = imageDimensions(
-      shell(catalog, { title, body, path, description }),
+      shell(catalog, { title, body, path, description, metadata }),
     );
     const target = path.endsWith(".html")
       ? `${source}${path}`

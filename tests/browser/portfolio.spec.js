@@ -1,3 +1,7 @@
+import { createRequire } from "node:module";
+import { shell } from "../../lib/views.mjs";
+import { auditPageMetadata } from "../../shared/dust-wave-platform/packages/test-core/src/page-metadata.js";
+import { axeViolations } from "../../shared/dust-wave-platform/packages/test-core/src/rendering.js";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFile } from "node:fs/promises";
@@ -85,15 +89,25 @@ test("category, tag, project and contact links work without JavaScript", async (
   );
   await context.close();
 });
+test("share metadata uses the published cover and its actual dimensions", async ({ page }) => {
+  const catalog = structuredClone(seed);
+  catalog.profile.url = "https://portfolio.example";
+  const cover = catalog.entries.find(e => e.status === "published").cover;
+  const metadata = new Map([[cover.src, {width: 780, height: 540, format: "jpeg"}]]);
+  const html = shell(catalog, { path: "/", title: "Art & Film", body: "", metadata });
+  await page.setContent(html.split("</head>")[0] + "</head>");
+  expect(await page.evaluate(`(${auditPageMetadata})(document, "/", {image: {width:780,height:540,type:"image/jpeg"}})`)).toEqual([]);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", catalog.profile.url + cover.src);
+});
 test("public archive, project and bio pass automated accessibility checks", async ({
   page,
 }) => {
   for (const route of ["/", "/work/red-study/", "/bio/"]) {
     await page.goto(route);
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-      .analyze();
-    expect(results.violations).toEqual([]);
+    expect(await axeViolations(page, {
+      scriptPath: createRequire(import.meta.url).resolve("axe-core/axe.min.js"),
+      tags: ["wcag2a", "wcag2aa", "wcag21aa"]
+    })).toEqual([]);
   }
   await page.goto("/");
   await page.keyboard.press("Tab");
