@@ -92,6 +92,8 @@ test("writing sharing metadata never borrows an unrelated project cover", () => 
     path: entryPath(e),
   });
   assert(!html.includes('property="og:image"'));
+  assert(!html.includes('name="twitter:image"'));
+  assert(html.includes('name="twitter:card" content="summary"'));
   assert.match(
     html,
     /rel="canonical" href="https:\/\/portfolio.example\/writing\/keeping-a-notebook\/"/,
