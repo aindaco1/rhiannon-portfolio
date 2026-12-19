@@ -74,3 +74,7 @@ Portfolio fields, routes, page design, authentication policy, and storage integr
 | D1 for sessions only | Content remains versioned in Git; session recovery and content recovery are different operations |
 
 See [API](API.md) for request/security contracts and [Operations](OPERATIONS.md) for recovery and concurrent-edit handling.
+
+## Sharing work and writing
+
+The public build creates 1200 × 630 cards from published covers, or typesets the title for writing without a cover. Only published entries with canonical URLs load Site Shell sharing. Editor previews and sample portfolios omit the controls.
