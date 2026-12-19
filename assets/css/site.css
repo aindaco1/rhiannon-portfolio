@@ -1104,6 +1104,10 @@ footer small {
   background: #171717;
 }
 
-.entry-share { --share-ink: var(--ink); --share-surface: var(--paper); margin: 2rem var(--gutter); }
+.entry-share {
+  --share-radius: 0;
+  --share-corner: 0;
+  --share-weight: 600;
+  --share-display: Helvetica, Arial, sans-serif; --share-ink: var(--ink); --share-surface: var(--paper); margin: 2rem var(--gutter); }
 .entry-share [data-share-open] { color: var(--ink); background: none; border: 1px solid; padding: 0 1.25rem; }
 .entry-share [data-share-open]:hover { text-decoration: underline; }
