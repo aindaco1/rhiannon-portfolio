@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { createPreview } from "../shared/dust-wave-platform/packages/site-shell/src/preview-assets.js";
 import { build as bundle } from "esbuild";
 import { minifyAssetSource } from "../shared/dust-wave-platform/packages/build-core/src/site-assets.js";
 import {
@@ -88,6 +89,10 @@ export async function buildSite(
           ` srcset="${m.thumb} ${Math.min(m.width, 800)}w${m.width > 800 ? `, ${src} ${m.width}w` : ""}" decoding=`,
         );
     });
+  await mkdir(`${source}/assets/share`, { recursive: true });
+  for (const file of ["share-links-browser.js", "share-bar-browser.js", "share-icons.svg", "share-bar.css"]) {
+    await cp("shared/dust-wave-platform/packages/site-shell/src/" + file, `${source}/assets/share/${file}`);
+  }
   const paths = [];
   async function page(path, title, body, description) {
     const html = imageDimensions(
@@ -105,8 +110,18 @@ export async function buildSite(
   }
   await page("/", catalog.profile.name, archive(catalog));
   await page("/bio/", "Bio", bio(catalog));
-  for (const e of catalog.entries)
+  for (const e of catalog.entries) {
+    if (!catalog.demo && catalog.profile.url) {
+      const artwork = e.cover?.src ? await readAsset(e.cover.src) : Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="white"/><g fill="#101010" font-family="sans-serif"><text x="62" y="105" font-size="46">${esc(catalog.profile.name)} / Writing</text><text x="62" y="342" font-size="${Math.min(72, Math.floor(1650 / e.title.length))}" font-weight="bold">${esc(e.title)}</text></g></svg>`
+      );
+      const bytes = await createPreview(sharp, artwork, "#ffffff");
+      const preview = "/assets/share/" + createHash("sha256").update(bytes).digest("hex").slice(0, 16) + ".jpg";
+      await writeFile(source + preview, bytes);
+      metadata.set(entryPath(e), { preview });
+    }
     await page(entryPath(e), e.title, entryView(catalog, e), e.intro);
+  }
   for (const kind of ["categories", "tags"])
     for (const term of catalog[kind])
       if (catalog.entries.some((e) => e[kind].includes(term.id)))
