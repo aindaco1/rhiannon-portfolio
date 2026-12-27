@@ -78,3 +78,5 @@ See [API](API.md) for request/security contracts and [Operations](OPERATIONS.md)
 ## Sharing work and writing
 
 The public build creates 1200 × 630 cards from published covers, or typesets the title for writing without a cover. Only published entries with canonical URLs load Site Shell sharing. Editor previews and sample portfolios omit the controls.
+
+The portfolio editor uses Worker Core’s transactional email renderer with its black and white palette. Sign-in messages contain the same one-time editor link in HTML and plain text. Keep link tracking off so the browser receives the original fragment.

@@ -1,3 +1,4 @@
+import { renderSignInEmail } from "../shared/dust-wave-platform/packages/worker-core/src/email-notice.js";
 import { normalizeEmail, randomToken, sha256Hex } from "../shared/dust-wave-platform/packages/worker-core/src/crypto.js";
 import { prepareResendEmail } from "../shared/dust-wave-platform/packages/worker-core/src/email.js";
 import { readJsonObject } from "../shared/dust-wave-platform/packages/worker-core/src/request-validation.js";
@@ -58,7 +59,15 @@ export async function handleAuth(request, env, now = Date.now()) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json", "idempotency-key": `portfolio-login/${hash}` },
-      body: JSON.stringify(prepareResendEmail({ from: env.EMAIL_FROM, to: [email], subject: "Sign in to the R. Barela editor", text: `Open this link to sign in to your portfolio editor:\n\n${link}\n\nThis link works once and expires in 15 minutes. If you did not request it, you can ignore this email.` })),
+      body: JSON.stringify(prepareResendEmail({
+        from: env.EMAIL_FROM, to: [email], subject: "Sign in to the R. Barela editor",
+        ...renderSignInEmail({
+          name: "R. Barela", canvas: "#f7f7f7", surface: "#ffffff", ink: "#101010", accent: "#101010"
+        }, {
+          heading: "Sign in to your portfolio", href: link, label: "Open editor",
+          note: "This link works once and expires in 15 minutes. If you did not request it, you can ignore this email."
+        }),
+      })),
       signal: AbortSignal.timeout(15000),
     });
     await response.body?.cancel();

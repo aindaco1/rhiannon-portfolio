@@ -16,6 +16,11 @@ test("approved editors use one-time hashed email links and expiring/revocable se
     const result = await handleAuth(req("auth/login", { email: email.toUpperCase() }), env, now);
     assert.match(result.message, /If this address/);
     const text = emails.at(-1).text, link = text.match(/https:\/\/\S+/)[0];
+    const { html } = emails.at(-1);
+    assert.match(html, /R\. Barela/);
+    assert.match(html, /background-color:#101010;color:#ffffff/);
+    assert.equal(html.match(/href=/g).length, 1);
+    assert.ok(html.includes(`href="${link}"`));
     assert.equal(new URL(link).origin, origin);
     assert.equal(new URL(link).pathname, "/admin/");
     const token = new URLSearchParams(new URL(link).hash.slice(1)).get("token");
