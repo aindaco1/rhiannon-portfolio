@@ -39,7 +39,7 @@ The loopback editor retains its existing local cookie/session behavior and isola
 
 For an authorized release, inspect current remote changes and reconcile any working-copy baseline before publishing a source-catalog edit. Run the checks in [Quality assurance](QUALITY_ASSURANCE.md), review the exact diff, and record the tested revision.
 
-A push to `main` runs the verification workflow. Pages also runs for changes outside `_editor/**`, `docs/**`, and Markdown-only files, or on manual workflow dispatch. Its build runs the shared verification action, then `npm run build:production` with `BUILD_SHA` set to the source commit. Only `dist/` is uploaded. Deployments are serialized without canceling an in-progress release.
+Every pull request runs [verification](../.github/workflows/check.yml). On `main`, that workflow covers edits to `_editor/**`, `docs/**`, and Markdown files. Pages runs for any other change or on manual dispatch. A mixed push can trigger both workflows. Its build runs the shared verification action, then `npm run build:production` with `BUILD_SHA` set to the source commit. Only `dist/` is uploaded. Deployments are serialized without canceling an in-progress release.
 
 **A Pages release does not deploy the Worker or migrate D1.** For service changes, back up the affected data and deploy compatible migrations/Worker code deliberately before a browser bundle that requires them. The current schema is additive; future migration compatibility must be reviewed independently.
 

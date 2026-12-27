@@ -2,6 +2,7 @@ name: Deploy portfolio
 on:
   push:
     branches: [main]
+    # Keep in sync with the verification-only push paths in check.yml.
     paths-ignore: ['_editor/**', 'docs/**', '**.md']
   workflow_dispatch:
 permissions:
