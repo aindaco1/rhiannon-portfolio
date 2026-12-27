@@ -1089,3 +1089,44 @@ test('all media pickers explain limits and preparation; Bio videos can be remove
   expect((await api(page, '/state')).body.catalog.profile.bio).toEqual(before);
   await resetDraft(page);
 });
+
+test("gallery actions retain keyboard focus and announce the new position", async ({ page }) => {
+  await page.goto(admin + "/admin/");
+  await resetDraft(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Red study", exact: true }).click();
+  await page.locator('[data-add="gallery"]').click();
+  const gallery = page.locator("#blocks .content-block--gallery").last();
+  const add = gallery.getByText("+ Add gallery image", { exact: true });
+  const images = gallery.locator(".media-controls");
+  while (await images.count() < 2) await add.click();
+  const first = images.first();
+  await first.getByLabel("Image description").fill("Red veil");
+  await first.getByText("Move image down").press("Enter");
+  const moved = images.nth(1).getByText("Move image up");
+  await expect(moved).toBeFocused();
+  await expect.poll(() => moved.evaluate((button) => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2) === button;
+  })).toBe(true);
+  await expect(images.nth(1).getByLabel("Image description")).toHaveValue("Red veil");
+  await expect(page.locator("#feedback")).toContainText("Image 2 of");
+  await page.locator("#undo").click();
+  await expect(first.getByLabel("Image description")).toHaveValue("Red veil");
+  const count = await images.count();
+  for (let i = count; i > 0; i--) {
+    await first.getByText("Delete gallery image").press("Enter");
+    if (i > 1) await expect(first.getByText("Delete gallery image")).toBeFocused();
+  }
+  await expect(add).toBeFocused();
+  await add.press("Enter");
+  const file = first.locator("input[type=file]");
+  await expect(file).toBeFocused();
+  await file.setInputFiles([]);
+  await expect(images).toHaveCount(1);
+  await page.locator('[data-add="video"]').click();
+  const source = page.getByLabel("Video source", { exact: true }).last();
+  await source.selectOption("local");
+  await expect(source).toBeFocused();
+  await resetDraft(page);
+});
