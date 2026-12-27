@@ -1,10 +1,10 @@
 {
-  "release": "v0.77.0",
-  "commit": "5009d9deea1d9d3a958d00e6ccbc2786f9fdd2e1",
+  "release": "v0.92.0",
+  "commit": "a913553dd0f923fcb3e59f54833b23f4e3976ac1",
   "packages": {
     "site-shell": "0.11.0",
-    "admin-shell": "0.24.0",
-    "worker-core": "0.23.0",
+    "admin-shell": "0.30.0",
+    "worker-core": "0.27.0",
     "test-core": "0.9.0",
     "build-core": "0.3.0",
     "media-core": "0.7.1"
