@@ -55,6 +55,8 @@ Select a block to format, move, or remove it. Use the buttons below the editor o
 | Video | A YouTube/Vimeo link or uploaded web-ready MP4, with optional poster/caption |
 | Divider | A horizontal separator |
 
+In a gallery, use **Move image up** or **Move image down** to change the order. Focus follows that image and the save bar reports its new position. **Undo block change** restores the previous order. For test uploads, use the local editor. Images uploaded through the hosted editor enter the public GitHub repository even when the page is a draft.
+
 Grid galleries become masonry on public pages. Clicking a photo opens all photos from that gallery, in authored order, with arrow buttons, keyboard navigation, and Escape to close. The editor preview is script-free; its image links provide a full-image fallback. Carousel blocks retain their scrolling layout.
 
 ## Update Bio, headshot, reel, or PDF

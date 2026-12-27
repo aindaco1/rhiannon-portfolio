@@ -544,6 +544,7 @@ function syncEditable(input, e, notify = changed) {
 }
 function renderBody(card, b, index, e, snapshot, owner) {
   const { notify } = owner;
+  const renderedBlock = () => document.querySelector(`#blocks .admin-content-block[data-content-index="${index}"]`);
   const input = (label, field, { area = false } = {}) => {
     const wrap = document.createElement("div");
     wrap.innerHTML = fieldHtml(label, b[field] || "", area);
@@ -595,6 +596,23 @@ function renderBody(card, b, index, e, snapshot, owner) {
       notify();
     };
     card.append(layout);
+    if (hosted) {
+      const note = document.createElement("p");
+      note.className = "hint";
+      note.textContent = "Uploaded photos appear in the public GitHub repository, even while this page is a draft.";
+      card.append(note);
+    }
+    const position = (i) => `Image ${i + 1} of ${b.images.length}`;
+    function refreshGallery(i, action) {
+      composer.render();
+      notify();
+      const block = renderedBlock();
+      const item = block.querySelectorAll(".media-controls")[i];
+      const preferred = item?.querySelector(`[data-gallery-action="${action}"]:enabled`);
+      const target = preferred || item?.querySelector(".media-actions button:enabled") || block.querySelector("[data-gallery-add]");
+      target.focus();
+      feedback(item ? position(i) : "No images in this gallery.");
+    }
     b.images.forEach((img, i) => {
       const media = mediaField(img, {
         ...owner,
@@ -605,6 +623,13 @@ function renderBody(card, b, index, e, snapshot, owner) {
         refresh: () => composer.render(),
         before: snapshot,
       });
+      const caption = document.createElement("strong");
+      caption.className = "gallery-position";
+      caption.textContent = position(i);
+      media.prepend(caption);
+      media.querySelector("input[type=file]").dataset.galleryAction = "file";
+      media.setAttribute("role", "group");
+      media.setAttribute("aria-label", position(i));
       const controls = document.createElement("div");
       controls.className = "media-actions";
       for (const [label, direction] of [
@@ -614,6 +639,8 @@ function renderBody(card, b, index, e, snapshot, owner) {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = label;
+        button.dataset.galleryAction = String(direction);
+        button.setAttribute("aria-label", `${label}, ${position(i)}`);
         button.disabled = i + direction < 0 || i + direction >= b.images.length;
         button.onclick = () => {
           snapshot();
@@ -621,19 +648,19 @@ function renderBody(card, b, index, e, snapshot, owner) {
             b.images[i + direction],
             b.images[i],
           ];
-          composer.render();
-          notify();
+          refreshGallery(i + direction, direction);
         };
         controls.append(button);
       }
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = "Delete gallery image";
+      remove.dataset.galleryAction = "delete";
+      remove.setAttribute("aria-label", `Delete gallery image, ${position(i)}`);
       remove.onclick = () => {
         snapshot();
-        b.images.splice(b.images.indexOf(img), 1);
-        composer.render();
-        notify();
+        b.images.splice(i, 1);
+        refreshGallery(Math.max(0, Math.min(i, b.images.length - 1)), "delete");
       };
       controls.append(remove);
       media.append(controls);
@@ -642,11 +669,11 @@ function renderBody(card, b, index, e, snapshot, owner) {
     const add = document.createElement("button");
     add.type = "button";
     add.textContent = "+ Add gallery image";
+    add.dataset.galleryAdd = "";
     add.onclick = () => {
       snapshot();
       b.images.push({ src: "", alt: "", caption: "", decorative: false });
-      composer.render();
-      notify();
+      refreshGallery(b.images.length - 1, "file");
     };
     card.append(add);
     input("Gallery caption", "caption");
@@ -661,6 +688,7 @@ function renderBody(card, b, index, e, snapshot, owner) {
       Object.assign(b, { provider: select.value === "local" ? "local" : "youtube", src: "", video_id: "", poster: "" });
       notify();
       composer.render();
+      renderedBlock().querySelector('[aria-label="Video source"]').focus();
     };
     card.append(source);
     if (b.provider === "local") {

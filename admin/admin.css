@@ -316,6 +316,15 @@ legend {
   border: 0;
   padding: 8px 0;
 }
+.gallery-position {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+/* Leave room for the fixed save bar when tabbing through gallery controls. */
+.content-block--gallery :focus {
+  scroll-margin-block-end: 8rem;
+}
 .media-controls .media-actions {
   display: flex;
   gap: 10px;
